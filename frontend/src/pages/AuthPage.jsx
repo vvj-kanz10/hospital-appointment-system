@@ -31,9 +31,9 @@ export default function AuthPage({ mode, onLogin }) {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto mt-8 max-w-sm space-y-4 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+    <form onSubmit={submit} className="mx-auto my-[8vh] max-w-sm space-y-4 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
       <div className="text-center">
-        <span className="inline-block rounded-2xl bg-teal-600 p-3 text-white"><HeartPulse className="size-7" /></span>
+                <img src="/logo.svg" alt="DocBridge" className="mx-auto size-14" />
         <h1 className="mt-3 text-2xl font-bold text-slate-900">{isRegister ? 'Create account' : 'Welcome back'}</h1>
         <p className="text-sm text-slate-500">{isRegister ? 'Register to book appointments' : 'Log in to book and manage appointments'}</p>
       </div>

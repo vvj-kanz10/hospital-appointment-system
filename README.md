@@ -1,4 +1,4 @@
-# Hospital Appointment Assistance System
+# DocBridge
 
 Helps patients find the right hospital and doctor, and book an appointment.
 

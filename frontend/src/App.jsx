@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarCheck, HeartPulse, LogOut, User } from 'lucide-react'
+import { CalendarCheck, LogOut, User } from 'lucide-react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import AuthPage from './pages/AuthPage'
 import Home from './pages/Home'
@@ -29,9 +29,9 @@ export default function App() {
       <div className="flex min-h-screen flex-col bg-slate-50 text-slate-800">
         <nav className="sticky top-0 z-10 border-b-2 border-slate-200 bg-white">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-            <Link to="/" className="flex items-center gap-2 text-lg font-bold text-slate-900">
-              <span className="rounded-lg bg-teal-600 p-1.5 text-white"><HeartPulse className="size-5" /></span>
-              Hospital Assist
+                        <Link to="/" className="flex items-center gap-2 text-xl font-bold text-slate-900">
+              <img src="/logo.svg" alt="" className="size-9" />
+              <span>Doc<span className="text-teal-600">Bridge</span></span>
             </Link>
             {user ? (
               <div className="flex flex-wrap items-center gap-2">
