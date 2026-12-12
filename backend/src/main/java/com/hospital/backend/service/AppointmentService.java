@@ -40,8 +40,10 @@ public class AppointmentService {
         }
 
         try {
+            int token = (int) slots.countByDoctorIdAndDateAndStartTimeBefore(
+                    slot.getDoctor().getId(), slot.getDate(), slot.getStartTime()) + 1;
             Appointment saved = appointments.saveAndFlush(
-                    new Appointment(user, slot, request.problemText()));
+                    new Appointment(user, slot, request.problemText(), token));
             slot.setStatus(Slot.Status.BOOKED);
             return toResult(saved);
         } catch (DataIntegrityViolationException e) {
@@ -80,7 +82,7 @@ public class AppointmentService {
         Doctor doctor = slot.getDoctor();
         return new AppointmentResult(a.getId(), a.getStatus().name(), doctor.getName(),
                 doctor.getDepartment().getName(), doctor.getHospital().getName(),
-                slot.getDate(), slot.getStartTime(), a.getProblemText());
+                slot.getDate(), slot.getStartTime(), a.getProblemText(), a.getTokenNumber());
     }
 
     private ResponseStatusException error(HttpStatus status, String message) {

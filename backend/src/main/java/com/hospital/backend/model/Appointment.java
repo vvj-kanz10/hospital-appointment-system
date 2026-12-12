@@ -32,14 +32,17 @@ public class Appointment {
     @Column(unique = true)
     private Long activeSlotId;
 
+    private Integer tokenNumber;
+
     protected Appointment() {}
 
-    public Appointment(User user, Slot slot, String problemText) {
+    public Appointment(User user, Slot slot, String problemText, int tokenNumber) {
         this.user = user;
         this.slot = slot;
         this.problemText = problemText;
         this.status = Status.BOOKED;
         this.activeSlotId = slot.getId();
+        this.tokenNumber = tokenNumber;
     }
 
     public void cancel() {
@@ -52,4 +55,5 @@ public class Appointment {
     public Slot getSlot() { return slot; }
     public String getProblemText() { return problemText; }
     public Status getStatus() { return status; }
+    public Integer getTokenNumber() { return tokenNumber; }
 }

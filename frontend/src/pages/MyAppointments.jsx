@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { formatDate, formatTime } from '../format'
+import { downloadTicket } from '../ticket'
 
 const tabs = ['Active', 'History', 'Cancelled']
 
@@ -91,6 +92,7 @@ export default function MyAppointments({ user }) {
             <div>
               <p className="text-sm font-semibold text-teal-700">{formatDate(a.date)} · {formatTime(a.startTime)}</p>
               <h3 className="font-semibold text-slate-900">{a.doctor}</h3>
+              {a.tokenNumber && <p className="text-sm font-bold text-slate-900">Token #{a.tokenNumber}</p>}
               <p className="text-sm text-slate-500">{a.department} · {a.hospital}</p>
               {a.problemText && <p className="mt-1 text-sm text-slate-600">"{a.problemText}"</p>}
             </div>
@@ -98,6 +100,14 @@ export default function MyAppointments({ user }) {
               <span className={`rounded-full px-3 py-1 text-xs font-medium ${badges[tab]}`}>
                 {tab === 'History' ? 'Past' : tab}
               </span>
+                            {tab === 'Active' && (
+                <button
+                  onClick={() => downloadTicket(a, user.name)}
+                  className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-700"
+                >
+                  Download ticket
+                </button>
+              )}
               {tab === 'Active' && (
                 <button
                   onClick={() => setToCancel(a)}
