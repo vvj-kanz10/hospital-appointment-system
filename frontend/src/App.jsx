@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { CalendarCheck, HeartPulse, LogOut, User } from 'lucide-react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import AuthPage from './pages/AuthPage'
 import Home from './pages/Home'
 import HospitalPage from './pages/HospitalPage'
 import MyAppointments from './pages/MyAppointments'
+
+const pill = 'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition'
 
 export default function App() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user')))
@@ -19,25 +22,36 @@ export default function App() {
     localStorage.removeItem('user')
     sessionStorage.clear()
     window.location.assign('/')
-    setUser(null)
   }
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-slate-50 text-slate-800">
-        <nav className="flex items-center justify-between bg-white px-4 py-3 shadow-sm">
-          <Link to="/" className="text-lg font-semibold text-teal-700">Hospital Assist</Link>
-          {user ? (
-            <div className="flex items-center gap-4 text-sm">
-              <Link to="/appointments" className="text-teal-700">My appointments</Link>
-              <span>Hi, {user.name}</span>
-              <button onClick={logout} className="text-teal-700">Log out</button>
-            </div>
-          ) : (
-            <Link to="/login" className="text-sm text-teal-700">Log in</Link>
-          )}
+      <div className="flex min-h-screen flex-col bg-slate-50 text-slate-800">
+        <nav className="sticky top-0 z-10 border-b-2 border-slate-200 bg-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <Link to="/" className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <span className="rounded-lg bg-teal-600 p-1.5 text-white"><HeartPulse className="size-5" /></span>
+              Hospital Assist
+            </Link>
+            {user ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Link to="/appointments" className={`${pill} bg-teal-600 text-white hover:bg-teal-700`}>
+                  <CalendarCheck className="size-4" /> My Appointments
+                </Link>
+                <span className={`${pill} border border-slate-200 bg-slate-50 text-slate-700`}>
+                  <User className="size-4" /> {user.name}
+                </span>
+                <button onClick={logout} className={`${pill} border border-slate-200 text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600`}>
+                  <LogOut className="size-4" /> Log out
+                </button>
+              </div>
+            ) : (
+              <Link to="/login" className={`${pill} bg-teal-600 text-white hover:bg-teal-700`}>Log in</Link>
+            )}
+          </div>
         </nav>
-        <main className="mx-auto max-w-4xl p-4">
+
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/hospitals/:id" element={<HospitalPage user={user} />} />
@@ -46,6 +60,13 @@ export default function App() {
             <Route path="/register" element={<AuthPage key="register" mode="register" onLogin={login} />} />
           </Routes>
         </main>
+
+        <footer className="mt-10 bg-slate-900 text-slate-300">
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-5 text-sm">
+            <p>© 2026 Vishnu Vijay. All rights reserved.</p>
+            <p>Demo project · Sample data only · Emergency? Call 108</p>
+          </div>
+        </footer>
       </div>
     </BrowserRouter>
   )

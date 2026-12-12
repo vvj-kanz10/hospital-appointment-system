@@ -3,7 +3,7 @@ import api, { errorMessage } from '../api'
 import useStored from '../useStored'
 import HospitalList from './HospitalList'
 
-const examples = ['Knee pain while walking', 'enikku muttu vedana aanu', 'Skin rash and itching']
+const examples = ['Knee pain while walking', 'enikku muttu vedana aanu', 'mujhe do din se bukhar hai', 'Skin rash and itching']
 
 export default function AssistPanel({ city, coords }) {
   const [problem, setProblem] = useStored('problem', '')
@@ -28,9 +28,9 @@ export default function AssistPanel({ city, coords }) {
 
   return (
     <div className="space-y-4">
-      <form onSubmit={submit} className="space-y-3 rounded-xl bg-white p-4 shadow">
+      <form onSubmit={submit} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <textarea
-          className="w-full rounded-lg border border-slate-300 p-3"
+          className="w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
           rows={3}
           maxLength={500}
           required
@@ -50,7 +50,7 @@ export default function AssistPanel({ city, coords }) {
             </button>
           ))}
         </div>
-        <button disabled={busy} className="rounded-lg bg-teal-600 px-4 py-2 text-white disabled:opacity-60">
+        <button disabled={busy} className="rounded-xl bg-teal-600 px-5 py-2.5 font-medium text-white hover:bg-teal-700 disabled:opacity-60">
           {busy ? 'Finding...' : 'Find hospitals'}
         </button>
         <p className="text-xs text-slate-500">This suggests a department. It is not a medical diagnosis.</p>
@@ -61,7 +61,7 @@ export default function AssistPanel({ city, coords }) {
       {result && (
         <>
           {result.emergency && (
-            <p className="rounded-lg bg-red-100 p-3 font-medium text-red-800">
+            <p className="rounded-xl bg-red-100 p-3 font-medium text-red-800">
               This may be an emergency. Call 108 or go to the nearest emergency room now.
               Don't wait for an appointment.
             </p>
