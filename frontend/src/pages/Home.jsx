@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react'
 import api, { errorMessage } from '../api'
 import AssistPanel from '../components/AssistPanel'
 import HospitalList from '../components/HospitalList'
+import useStored from '../useStored'
 
 const box = 'rounded-lg border border-slate-300 bg-white px-3 py-2'
 
 export default function Home() {
-  const [mode, setMode] = useState('assist')
+  const [mode, setMode] = useStored('mode', 'assist')
   const [departments, setDepartments] = useState([])
-  const [departmentId, setDepartmentId] = useState('')
-  const [city, setCity] = useState('')
-  const [coords, setCoords] = useState(null)
+  const [departmentId, setDepartmentId] = useStored('departmentId', '')
+  const [city, setCity] = useStored('city', '')
+  const [coords, setCoords] = useStored('coords', null)
   const [hospitals, setHospitals] = useState([])
   const [error, setError] = useState('')
 

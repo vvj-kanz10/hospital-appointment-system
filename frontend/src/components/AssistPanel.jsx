@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import api, { errorMessage } from '../api'
+import useStored from '../useStored'
 import HospitalList from './HospitalList'
 
+const examples = ['Knee pain while walking', 'enikku muttu vedana aanu', 'Skin rash and itching']
+
 export default function AssistPanel({ city, coords }) {
-  const [problem, setProblem] = useState('')
-  const [result, setResult] = useState(null)
+  const [problem, setProblem] = useStored('problem', '')
+  const [result, setResult] = useStored('result', null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -31,10 +34,22 @@ export default function AssistPanel({ city, coords }) {
           rows={3}
           maxLength={500}
           required
-          placeholder="Tell us your problem in any language, e.g. enikku muttu vedana aanu"
+          placeholder="Tell us your problem in any language"
           value={problem}
           onChange={(e) => setProblem(e.target.value)}
         />
+        <div className="flex flex-wrap gap-2">
+          {examples.map((text) => (
+            <button
+              key={text}
+              type="button"
+              onClick={() => setProblem(text)}
+              className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700 hover:bg-teal-100"
+            >
+              {text}
+            </button>
+          ))}
+        </div>
         <button disabled={busy} className="rounded-lg bg-teal-600 px-4 py-2 text-white disabled:opacity-60">
           {busy ? 'Finding...' : 'Find hospitals'}
         </button>

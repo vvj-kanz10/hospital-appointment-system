@@ -17,6 +17,8 @@ export default function App() {
   const logout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
+    sessionStorage.clear()
+    window.location.assign('/')
     setUser(null)
   }
 
