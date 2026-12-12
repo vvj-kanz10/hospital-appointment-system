@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { formatDate, formatTime } from '../format'
 import { downloadTicket } from '../ticket'
+import { Clock, Download, Ticket, X } from 'lucide-react'
 
 const tabs = ['Active', 'History', 'Cancelled']
 
@@ -79,44 +80,56 @@ export default function MyAppointments({ user }) {
         </div>
       )}
 
-      {shown.map((a) => (
+            {shown.map((a) => (
         <div key={a.id} className="flex overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex w-24 shrink-0 flex-col items-center justify-center border-r-2 border-dashed border-slate-200 bg-teal-50 p-3 text-teal-700">
+            <span className="text-xs font-semibold uppercase">
+              {new Date(a.date).toLocaleDateString('en-IN', { weekday: 'short' })}
+            </span>
             <span className="text-3xl font-bold">{new Date(a.date).getDate()}</span>
             <span className="text-xs font-semibold uppercase">
               {new Date(a.date).toLocaleDateString('en-IN', { month: 'short' })}
             </span>
           </div>
 
-          <div className="flex flex-1 flex-wrap items-center justify-between gap-3 p-4">
-            <div>
-              <p className="text-sm font-semibold text-teal-700">{formatDate(a.date)} · {formatTime(a.startTime)}</p>
-              <h3 className="font-semibold text-slate-900">{a.doctor}</h3>
-              {a.tokenNumber && <p className="text-sm font-bold text-slate-900">Token #{a.tokenNumber}</p>}
+          <div className="flex flex-1 flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-lg font-semibold text-slate-900">{a.doctor}</h3>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badges[tab]}`}>
+                  {tab === 'History' ? 'Past' : tab}
+                </span>
+              </div>
               <p className="text-sm text-slate-500">{a.department} · {a.hospital}</p>
-              {a.problemText && <p className="mt-1 text-sm text-slate-600">"{a.problemText}"</p>}
+              <div className="flex flex-wrap gap-2 text-sm font-medium">
+                <span className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1 text-slate-700">
+                  <Clock className="size-4" /> {formatTime(a.startTime)}
+                </span>
+                {a.tokenNumber && (
+                  <span className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1 text-amber-700">
+                    <Ticket className="size-4" /> Token {a.tokenNumber}
+                  </span>
+                )}
+              </div>
+              {a.problemText && <p className="text-sm text-slate-600">"{a.problemText}"</p>}
             </div>
-            <div className="flex flex-col items-end gap-2">
-              <span className={`rounded-full px-3 py-1 text-xs font-medium ${badges[tab]}`}>
-                {tab === 'History' ? 'Past' : tab}
-              </span>
-                            {tab === 'Active' && (
+
+            {tab === 'Active' && (
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <button
                   onClick={() => downloadTicket(a, user.name)}
-                  className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-700"
+                  className="flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
                 >
-                  Download ticket
+                  <Download className="size-4" /> Ticket
                 </button>
-              )}
-              {tab === 'Active' && (
                 <button
                   onClick={() => setToCancel(a)}
-                  className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-600 hover:text-white"
+                  className="flex items-center gap-1.5 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-600 hover:text-white"
                 >
-                  Cancel appointment
+                  <X className="size-4" /> Cancel
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       ))}
