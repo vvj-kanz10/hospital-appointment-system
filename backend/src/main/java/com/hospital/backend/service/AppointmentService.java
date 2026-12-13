@@ -1,5 +1,6 @@
 package com.hospital.backend.service;
 
+import com.hospital.backend.mail.Mailer;
 import com.hospital.backend.dto.AppointmentDtos.*;
 import com.hospital.backend.model.*;
 import com.hospital.backend.repository.*;
@@ -18,9 +19,11 @@ public class AppointmentService {
     private final AppointmentRepository appointments;
     private final SlotRepository slots;
     private final UserRepository users;
+    private final Mailer mailer;
 
     public AppointmentService(AppointmentRepository appointments, SlotRepository slots,
-                              UserRepository users) {
+                              UserRepository users, Mailer mailer) {
+        this.mailer = mailer;
         this.appointments = appointments;
         this.slots = slots;
         this.users = users;
@@ -48,6 +51,7 @@ public class AppointmentService {
             Appointment saved = appointments.saveAndFlush(
                     new Appointment(user, slot, request.problemText(), token));
             slot.setStatus(Slot.Status.BOOKED);
+            mailer.booked(saved);
             return toResult(saved);
         } catch (DataIntegrityViolationException e) {
             throw error(HttpStatus.CONFLICT, "Slot is already booked");
@@ -72,6 +76,7 @@ public class AppointmentService {
         }
         appointment.cancel();
         appointment.getSlot().setStatus(Slot.Status.FREE);
+        mailer.cancelled(appointment);
         return toResult(appointment);
     }
 

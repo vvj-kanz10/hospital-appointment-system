@@ -35,6 +35,8 @@ public class Appointment {
     private Integer tokenNumber;
 
     private Boolean cancelledByHospital;
+    private Boolean reminderSent;
+    private Boolean followUpSent;
 
     protected Appointment() {}
 
@@ -58,6 +60,10 @@ public class Appointment {
     }
 
     public boolean isCancelledByHospital() { return Boolean.TRUE.equals(cancelledByHospital); }
+    public boolean isReminderSent() { return Boolean.TRUE.equals(reminderSent); }
+    public void markReminderSent() { this.reminderSent = true; }
+    public boolean isFollowUpSent() { return Boolean.TRUE.equals(followUpSent); }
+    public void markFollowUpSent() { this.followUpSent = true; }
     public Long getId() { return id; }
     public User getUser() { return user; }
     public Slot getSlot() { return slot; }

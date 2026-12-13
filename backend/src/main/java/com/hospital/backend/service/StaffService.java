@@ -1,5 +1,6 @@
 package com.hospital.backend.service;
 
+import com.hospital.backend.mail.Mailer;
 import com.hospital.backend.dto.AdminDtos.StaffSlot;
 import com.hospital.backend.model.*;
 import com.hospital.backend.repository.*;
@@ -25,9 +26,12 @@ public class StaffService {
     private final EntityManager entityManager;
     private final DoctorRepository doctors;
     private final StaffAccess access;
+    private final Mailer mailer;
 
     public StaffService(SlotRepository slots, AppointmentRepository appointments,
-                        EntityManager entityManager, DoctorRepository doctors, StaffAccess access) {
+                        EntityManager entityManager, DoctorRepository doctors, StaffAccess access,
+                        Mailer mailer) {
+        this.mailer = mailer;
         this.entityManager = entityManager;
         this.doctors = doctors;
         this.access = access;
@@ -78,6 +82,7 @@ public class StaffService {
         if (blocked) {
             appointments.findByActiveSlotId(slot.getId()).ifPresent(a -> {
                 a.cancelByHospital();
+                mailer.cancelledByHospital(a);
                 slot.setStatus(Slot.Status.FREE);
             });
         }

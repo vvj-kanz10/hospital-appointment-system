@@ -1,5 +1,6 @@
 package com.hospital.backend.service;
 
+import com.hospital.backend.mail.Mailer;
 import com.hospital.backend.dto.AuthDtos.*;
 import com.hospital.backend.model.User;
 import com.hospital.backend.repository.UserRepository;
@@ -15,8 +16,11 @@ public class AuthService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
+    private final Mailer mailer;
 
-    public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt) {
+    public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt,
+                       Mailer mailer) {
+        this.mailer = mailer;
         this.users = users;
         this.encoder = encoder;
         this.jwt = jwt;
@@ -35,6 +39,7 @@ public class AuthService {
         user.setEmail(email);
         user.setPassword(encoder.encode(request.password()));
         users.save(user);
+        mailer.welcome(user);
         return respond(user);
     }
 
