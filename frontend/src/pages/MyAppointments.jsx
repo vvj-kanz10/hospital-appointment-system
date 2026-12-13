@@ -80,53 +80,53 @@ export default function MyAppointments({ user }) {
         </div>
       )}
 
-            {shown.map((a) => (
-        <div key={a.id} className="flex overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex w-24 shrink-0 flex-col items-center justify-center border-r-2 border-dashed border-slate-200 bg-teal-50 p-3 text-teal-700">
-            <span className="text-xs font-semibold uppercase">
+      {shown.map((a) => (
+        <div key={a.id} className="flex overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex w-16 shrink-0 flex-col items-center justify-center border-r-2 border-dashed border-slate-200 bg-teal-50 p-2 text-teal-700">
+            <span className="text-[11px] font-semibold uppercase">
               {new Date(a.date).toLocaleDateString('en-IN', { weekday: 'short' })}
             </span>
-            <span className="text-3xl font-bold">{new Date(a.date).getDate()}</span>
-            <span className="text-xs font-semibold uppercase">
+            <span className="text-xl font-bold">{new Date(a.date).getDate()}</span>
+            <span className="text-[11px] font-semibold uppercase">
               {new Date(a.date).toLocaleDateString('en-IN', { month: 'short' })}
             </span>
           </div>
 
-          <div className="flex flex-1 flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-2">
+          <div className="flex flex-1 flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-lg font-semibold text-slate-900">{a.doctor}</h3>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badges[tab]}`}>
+                <h3 className="text-base font-semibold text-slate-900">{a.doctor}</h3>
+                <span className={`rounded-full px-2 py-px text-[11px] font-medium ${badges[tab]}`}>
                   {tab === 'History' ? 'Past' : tab}
                 </span>
               </div>
-              <p className="text-sm text-slate-500">{a.department} · {a.hospital}</p>
-              <div className="flex flex-wrap gap-2 text-sm font-medium">
-                <span className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1 text-slate-700">
-                  <Clock className="size-4" /> {formatTime(a.startTime)}
+              <p className="text-xs text-slate-500">{a.department} · {a.hospital}</p>
+              <div className="flex flex-wrap gap-1.5 text-xs font-medium">
+                <span className="flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">
+                  <Clock className="size-3" /> {formatTime(a.startTime)}
                 </span>
                 {a.tokenNumber && (
-                  <span className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1 text-amber-700">
-                    <Ticket className="size-4" /> Token {a.tokenNumber}
+                  <span className="flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-amber-700">
+                    <Ticket className="size-3" /> Token {a.tokenNumber}
                   </span>
                 )}
               </div>
-              {a.problemText && <p className="text-sm text-slate-600">"{a.problemText}"</p>}
+              {a.problemText && <p className="text-xs text-slate-600">"{a.problemText}"</p>}
             </div>
 
             {tab === 'Active' && (
               <div className="flex shrink-0 flex-wrap gap-2">
                 <button
                   onClick={() => downloadTicket(a, user.name)}
-                  className="flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
+                  className="flex items-center gap-1 rounded-md bg-teal-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-teal-700"
                 >
-                  <Download className="size-4" /> Ticket
+                  <Download className="size-3" /> Ticket
                 </button>
                 <button
                   onClick={() => setToCancel(a)}
-                  className="flex items-center gap-1.5 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-600 hover:text-white"
+                  className="flex items-center gap-1 rounded-md border border-red-300 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-600 hover:text-white"
                 >
-                  <X className="size-4" /> Cancel
+                  <X className="size-3" /> Cancel
                 </button>
               </div>
             )}
