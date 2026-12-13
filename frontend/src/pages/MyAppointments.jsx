@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import Dialog from '../components/Dialog'
 import { formatDate, formatTime } from '../format'
 import { downloadTicket } from '../ticket'
 import { Clock, Download, Ticket, X } from 'lucide-react'
@@ -135,25 +136,10 @@ export default function MyAppointments({ user }) {
       ))}
 
       {toCancel && (
-        <div
-          className="fixed inset-0 z-20 flex items-center justify-center bg-slate-900/50 p-4"
-          onKeyDown={(e) => e.key === 'Escape' && !busy && setToCancel(null)}
-        >
-          <div role="dialog" aria-modal="true" className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-xl">
-            <h2 className="text-lg font-bold text-slate-900">Cancel this appointment?</h2>
-            <p className="text-sm text-slate-600">
-              {toCancel.doctor} on {formatDate(toCancel.date)} at {formatTime(toCancel.startTime)}. The slot will be released to others.
-            </p>
-            <div className="flex justify-end gap-2">
-              <button autoFocus disabled={busy} onClick={() => setToCancel(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium">
-                Keep it
-              </button>
-              <button disabled={busy} onClick={cancel} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
-                {busy ? 'Cancelling...' : 'Yes, cancel'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <Dialog tone="danger" title="Cancel this appointment?" confirmLabel="Yes, cancel" cancelLabel="Keep it"
+          busy={busy} onConfirm={cancel} onClose={() => setToCancel(null)}>
+          {toCancel.doctor} on {formatDate(toCancel.date)} at {formatTime(toCancel.startTime)}. The slot will be released to others.
+        </Dialog>
       )}
     </div>
   )

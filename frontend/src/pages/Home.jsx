@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Circle, CircleCheck, ListFilter, LocateFixed, MessageSquareText } from 'lucide-react'
 import api, { errorMessage } from '../api'
+import Dialog from '../components/Dialog'
 import AssistPanel from '../components/AssistPanel'
 import Hero from '../components/Hero'
 import HospitalList from '../components/HospitalList'
@@ -42,6 +43,8 @@ export default function Home() {
   const [cities, setCities] = useState([])
   const [hospitals, setHospitals] = useState([])
   const [error, setError] = useState('')
+  const [locationDialog, setLocationDialog] = useState('') // '', 'ask', 'blocked' or 'failed'
+  const [locating, setLocating] = useState(false)
 
   useEffect(() => {
     api.get('/departments')
@@ -59,15 +62,42 @@ export default function Home() {
       .catch((err) => setError(errorMessage(err)))
   }, [departmentId, city, coords])
 
-  const locate = () =>
+  const locate = () => {
+    setLocationDialog('')
+    if (!navigator.geolocation) return setLocationDialog('failed')
+    setLocating(true)
     navigator.geolocation.getCurrentPosition(
-      (pos) => setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => setError('Could not get your location. Pick a city instead.'),
+      (pos) => {
+        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        setLocating(false)
+      },
+      (err) => {
+        setLocating(false)
+        setLocationDialog(err.code === err.PERMISSION_DENIED ? 'blocked' : 'failed')
+      },
+      { timeout: 10000 },
     )
+  }
 
   return (
     <div className="space-y-8">
       <Hero />
+
+      {locationDialog === 'ask' && (
+        <Dialog title="Use your location?" confirmLabel="Continue" cancelLabel="Not now" onConfirm={locate} onClose={() => setLocationDialog('')}>
+          We use it to show the nearest hospitals first. Your browser may ask you to allow it.
+        </Dialog>
+      )}
+      {locationDialog === 'blocked' && (
+        <Dialog tone="warning" title="Location is blocked" onClose={() => setLocationDialog('')}>
+          Allow location from the icon next to the address bar, or pick a city instead.
+        </Dialog>
+      )}
+      {locationDialog === 'failed' && (
+        <Dialog tone="warning" title="Couldn't find you" onClose={() => setLocationDialog('')}>
+          Your location isn't available right now. Please pick a city instead.
+        </Dialog>
+      )}
 
       <Section title="Select how you would like to search" note="Assisted search is selected by default. You can switch at any time.">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -109,9 +139,13 @@ export default function Home() {
             <option value="">All cities</option>
             {cities.map((c) => <option key={c}>{c}</option>)}
           </select>
-          <button onClick={locate} className={`${box} flex items-center gap-2`}>
+          <button
+            disabled={locating}
+            onClick={() => (coords ? setCoords(null) : setLocationDialog('ask'))}
+            className={`${box} flex items-center gap-2 disabled:opacity-60`}
+          >
             <LocateFixed className="size-4" />
-            {coords ? 'Sorted by distance ✓' : 'Use my location'}
+            {locating ? 'Finding you...' : coords ? 'Sorted by distance ✓ · Turn off' : 'Use my location'}
           </button>
         </div>
 

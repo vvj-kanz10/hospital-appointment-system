@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Dialog from './components/Dialog'
 import { CalendarCheck, LogOut, User } from 'lucide-react'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import AdminPage from './pages/AdminPage'
@@ -17,6 +18,8 @@ export default function App() {
     localStorage.setItem('user', JSON.stringify({ name, email, role, hospitalId }))
     setUser({ name, email, role, hospitalId })
   }
+
+  const [leaving, setLeaving] = useState(false)
 
   const logout = () => {
     localStorage.removeItem('token')
@@ -42,7 +45,7 @@ export default function App() {
                 <span className={`${pill} border border-slate-200 bg-slate-50 text-slate-700`}>
                   <User className="size-4" /> {user.name}
                 </span>
-                <button onClick={logout} className={`${pill} border border-slate-200 text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600`}>
+                <button onClick={() => setLeaving(true)} className={`${pill} border border-slate-200 text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600`}>
                   <LogOut className="size-4" /> Log out
                 </button>
               </div>
@@ -51,6 +54,12 @@ export default function App() {
             )}
           </div>
         </nav>
+
+        {leaving && (
+          <Dialog tone="warning" title="Log out?" confirmLabel="Log out" cancelLabel="Stay" onConfirm={logout} onClose={() => setLeaving(false)}>
+            You will need to log in again to book or manage appointments.
+          </Dialog>
+        )}
 
         <main className="mx-auto w-full max-w-6xl flex-1 p-4">
           <Routes>

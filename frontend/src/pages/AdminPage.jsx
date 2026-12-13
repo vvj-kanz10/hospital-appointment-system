@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import Dialog from '../components/Dialog'
 import { formatDate, formatTime } from '../format'
 
 const box = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm'
@@ -23,6 +24,7 @@ export default function AdminPage({ user }) {
   const [newDoctor, setNewDoctor] = useState({ name: '', experience: '', departmentId: '' })
   const [time, setTime] = useState('')
   const [notice, setNotice] = useState('')
+  const [ask, setAsk] = useState(null) // the action waiting for a yes
   const [doctorId, setDoctorId] = useState('')
   const [date, setDate] = useState(days[0])
   const [slots, setSlots] = useState([])
@@ -53,17 +55,19 @@ export default function AdminPage({ user }) {
   if (!user) return <Navigate to="/login" state={{ from: '/admin' }} replace />
   if (!isAdmin) return <Navigate to="/" replace />
 
-  const change = async (url, params, warning) => {
-    if (warning && !window.confirm(warning)) return
+  const change = async (url, params, message) => {
     setBusy(true)
     setError('')
+    setNotice('')
     try {
       await api.put(url, null, { params })
+      setNotice(message)
     } catch (err) {
       fail(err)
     }
     await load()
     setBusy(false)
+    setAsk(null)
   }
 
   const post = async (url, body, message) => {
@@ -78,20 +82,19 @@ export default function AdminPage({ user }) {
       fail(err)
       return false
     } finally {
+      setAsk(null)
       setBusy(false)
     }
   }
 
-  const addDoctor = async (e) => {
-    e.preventDefault()
+  const addDoctor = async () => {
     const body = { ...newDoctor, experience: Number(newDoctor.experience), hospitalId: Number(hospitalId) }
     if (!(await post('/admin/doctors', body, `${newDoctor.name} added with slots for the next 7 days.`))) return
     setNewDoctor({ name: '', experience: '', departmentId: '' })
     api.get(`/hospitals/${hospitalId}/doctors`).then((res) => setDoctors(res.data)).catch(fail)
   }
 
-  const addSlot = async (e) => {
-    e.preventDefault()
+  const addSlot = async () => {
     const [h, m] = time.split(':').map(Number)
     const end = h * 60 + m + 30
     if (end >= 24 * 60) return setError('Slot must end before midnight')
@@ -124,6 +127,11 @@ export default function AdminPage({ user }) {
         </select>
       </div>
 
+      {ask && (
+        <Dialog tone={ask.tone} title={ask.title} confirmLabel={ask.confirmLabel} busy={busy} onConfirm={ask.run} onClose={() => setAsk(null)}>
+          {ask.body}
+        </Dialog>
+      )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {notice && <p className="text-sm text-green-700">{notice}</p>}
 
@@ -132,15 +140,22 @@ export default function AdminPage({ user }) {
           <div className="flex flex-wrap gap-2">
             <button
               disabled={busy || open.length === 0}
-              onClick={() => change(`/admin/doctors/${doctorId}/day`, { date, blocked: true },
-                `Mark doctor unavailable on ${formatDate(date)}? ${booked} booking(s) will be cancelled.`)}
+              onClick={() => setAsk({
+                tone: 'danger', title: 'Doctor unavailable all day?', confirmLabel: 'Block day',
+                body: `${formatDate(date)}: all remaining slots will be blocked and ${booked} booking(s) cancelled.`,
+                run: () => change(`/admin/doctors/${doctorId}/day`, { date, blocked: true }, 'Day blocked.'),
+              })}
               className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
             >
               Doctor unavailable all day
             </button>
             <button
               disabled={busy || open.length === 0}
-              onClick={() => change(`/admin/doctors/${doctorId}/day`, { date, blocked: false })}
+              onClick={() => setAsk({
+                title: 'Reopen the whole day?', confirmLabel: 'Reopen',
+                body: `Patients can book ${formatDate(date)} again. Cancelled bookings are not restored.`,
+                run: () => change(`/admin/doctors/${doctorId}/day`, { date, blocked: false }, 'Day reopened.'),
+              })}
               className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium disabled:opacity-50"
             >
               Reopen day
@@ -160,8 +175,13 @@ export default function AdminPage({ user }) {
                 ) : (
                   <button
                     disabled={busy}
-                    onClick={() => change(`/admin/slots/${s.id}`, { blocked: !s.blocked },
-                      !s.blocked && s.patient ? `This cancels ${s.patient}'s booking. Continue?` : null)}
+                    onClick={() => (!s.blocked && s.patient
+                      ? setAsk({
+                          tone: 'danger', title: 'Cancel this booking?', confirmLabel: 'Block slot',
+                          body: `${s.patient} is booked at ${formatTime(s.startTime)}. Blocking the slot cancels it.`,
+                          run: () => change(`/admin/slots/${s.id}`, { blocked: true }, 'Slot blocked and booking cancelled.'),
+                        })
+                      : change(`/admin/slots/${s.id}`, { blocked: !s.blocked }, s.blocked ? 'Slot reopened.' : 'Slot blocked.'))}
                     className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium"
                   >
                     {s.blocked ? 'Reopen' : 'Block'}
@@ -171,7 +191,15 @@ export default function AdminPage({ user }) {
             ))}
           </div>
 
-          <form onSubmit={addSlot} className="flex flex-wrap items-center gap-2">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              setAsk({
+                title: 'Add this slot?', confirmLabel: 'Add slot', run: addSlot,
+                body: `${formatDate(date)} at ${formatTime(time)}, 30 minutes.`,
+              })
+            }}
+            className="flex flex-wrap items-center gap-2">
             <input type="time" required value={time} onChange={(e) => setTime(e.target.value)} className={`${box} !w-40`} />
             <button disabled={busy} className="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-50">Add 30-min slot</button>
           </form>
@@ -179,7 +207,15 @@ export default function AdminPage({ user }) {
       )}
 
       {hospitalId && (
-        <form onSubmit={addDoctor} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            setAsk({
+              title: 'Add this doctor?', confirmLabel: 'Add doctor', run: addDoctor,
+              body: `${newDoctor.name}, ${departments.find((d) => String(d.id) === newDoctor.departmentId)?.name}. Check the spelling before adding.`,
+            })
+          }}
+          className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
           <h2 className="font-semibold text-slate-900">Add a doctor</h2>
           <div className="grid gap-3 md:grid-cols-3">
             <input className={box} placeholder="Doctor's name" required value={newDoctor.name} onChange={(e) => setNewDoctor({ ...newDoctor, name: e.target.value })} />

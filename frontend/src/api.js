@@ -15,6 +15,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !error.config.url.startsWith('/auth')) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
+      sessionStorage.setItem('expired', '1')
       window.location.assign('/login')
     }
     return Promise.reject(error)

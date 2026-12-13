@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import Dialog from '../components/Dialog'
 
 const input = 'w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100'
 
@@ -9,10 +10,16 @@ export default function AuthPage({ mode, onLogin }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [expired, setExpired] = useState(() => Boolean(sessionStorage.getItem('expired')))
   const navigate = useNavigate()
   const location = useLocation()
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+
+  const closeExpired = () => {
+    sessionStorage.removeItem('expired')
+    setExpired(false)
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -32,6 +39,9 @@ export default function AuthPage({ mode, onLogin }) {
 
   return (
     <form onSubmit={submit} className="mx-auto my-[8vh] max-w-sm space-y-4 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+      {expired && (
+        <Dialog title="Session expired" onClose={closeExpired}>Please log in again to continue.</Dialog>
+      )}
       <div className="text-center">
                 <img src="/logo.svg" alt="DocBridge" className="mx-auto size-14" />
         <h1 className="mt-3 text-2xl font-bold text-slate-900">{isRegister ? 'Create account' : 'Welcome back'}</h1>

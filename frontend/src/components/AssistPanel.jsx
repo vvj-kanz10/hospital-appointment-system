@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import api, { errorMessage } from '../api'
+import Dialog from './Dialog'
 import useStored from '../useStored'
 import HospitalList from './HospitalList'
 
@@ -10,6 +11,7 @@ export default function AssistPanel({ city, coords }) {
   const [result, setResult] = useStored('result', null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [urgent, setUrgent] = useState(false)
 
   const submit = async (e) => {
     e.preventDefault()
@@ -19,6 +21,7 @@ export default function AssistPanel({ city, coords }) {
     try {
       const { data } = await api.post('/assist', { problem, city: city || null, ...coords })
       setResult({ ...data, problem })
+      setUrgent(data.emergency)
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -55,6 +58,13 @@ export default function AssistPanel({ city, coords }) {
         </button>
         <p className="text-xs text-slate-500">This suggests a department. It is not a medical diagnosis.</p>
       </form>
+
+      {urgent && (
+        <Dialog tone="danger" title="This may be an emergency" confirmLabel="Call 108" cancelLabel="Close"
+          onConfirm={() => { window.location.href = 'tel:108' }} onClose={() => setUrgent(false)}>
+          Call 108 or go to the nearest emergency room now. Don't wait for an appointment.
+        </Dialog>
+      )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 

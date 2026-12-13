@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, CircleCheck } from 'lucide-react'
-import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import Dialog from '../components/Dialog'
 import { formatDate, formatTime } from '../format'
 
 const card = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm'
@@ -15,6 +16,7 @@ export default function HospitalPage({ user }) {
   const { id } = useParams()
   const [search] = useSearchParams()
   const location = useLocation()
+  const navigate = useNavigate()
   const departmentId = search.get('departmentId')
 
   const [doctors, setDoctors] = useState([])
@@ -23,7 +25,8 @@ export default function HospitalPage({ user }) {
   const [day, setDay] = useState('')
   const [slot, setSlot] = useState(null)
   const [problem, setProblem] = useState(location.state?.problem || '')
-  const [booked, setBooked] = useState('')
+  const [booked, setBooked] = useState(null)
+  const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -61,7 +64,7 @@ export default function HospitalPage({ user }) {
     setSlot(null)
     setSlots([])
     setDay('')
-    setBooked('')
+    setBooked(null)
     setError('')
     loadSlots(d.id)
   }
@@ -71,10 +74,11 @@ export default function HospitalPage({ user }) {
     setError('')
     try {
       const { data } = await api.post('/appointments', { slotId: slot.id, problemText: problem })
-      setBooked(`Booked with ${data.doctor} on ${formatDate(data.date)} at ${formatTime(data.startTime)}.`)
+      setBooked(data)
     } catch (err) {
       setError(errorMessage(err))
     } finally {
+      setConfirming(false)
       setSlot(null)
       await loadSlots(doctor.id)
       setBusy(false)
@@ -113,13 +117,22 @@ export default function HospitalPage({ user }) {
         ))}
       </div>
 
-      {booked && (
-        <div className="flex items-start gap-3 rounded-2xl bg-green-50 p-4 text-green-800">
-          <CircleCheck className="size-5 shrink-0" />
-          <p>{booked} <Link to="/appointments" className="font-medium underline">View my appointments</Link></p>
-        </div>
-      )}
       {error && <p className="text-sm text-red-600">{error}</p>}
+
+      {confirming && slot && (
+        <Dialog title="Confirm your appointment" confirmLabel="Book" cancelLabel="Go back" busy={busy} onConfirm={book} onClose={() => setConfirming(false)}>
+          <strong>{doctor.name}</strong><br />
+          {formatDate(slot.date)} at {formatTime(slot.startTime)}
+        </Dialog>
+      )}
+      {booked && (
+        <Dialog tone="success" title="Appointment booked" confirmLabel="View appointments" cancelLabel="Done"
+          onConfirm={() => navigate('/appointments')} onClose={() => setBooked(null)}>
+          {booked.doctor}<br />
+          {formatDate(booked.date)} at {formatTime(booked.startTime)}
+          {booked.tokenNumber && <p className="mt-2 text-base font-bold text-amber-700">Token {booked.tokenNumber}</p>}
+        </Dialog>
+      )}
 
       {doctor && dates.length > 0 && (
         <div className={`${card} space-y-4`}>
@@ -145,7 +158,7 @@ export default function HospitalPage({ user }) {
                   {list.map((s) => (
                     <button
                       key={s.id}
-                      onClick={() => { setSlot(s); setBooked('') }}
+                      onClick={() => { setSlot(s); setBooked(null) }}
                       className={`rounded-xl border px-4 py-2 text-sm ${slot?.id === s.id ? 'border-teal-600 bg-teal-600 text-white' : 'border-slate-200 hover:border-teal-400'}`}
                     >
                       {formatTime(s.startTime)}
@@ -172,8 +185,8 @@ export default function HospitalPage({ user }) {
                 value={problem}
                 onChange={(e) => setProblem(e.target.value)}
               />
-              <button disabled={busy} onClick={book} className="w-full rounded-xl bg-teal-600 py-3 font-medium text-white hover:bg-teal-700 disabled:opacity-60">
-                {busy ? 'Booking...' : 'Confirm booking'}
+              <button disabled={busy} onClick={() => setConfirming(true)} className="w-full rounded-xl bg-teal-600 py-3 font-medium text-white hover:bg-teal-700 disabled:opacity-60">
+                Book appointment
               </button>
             </>
           ) : (
