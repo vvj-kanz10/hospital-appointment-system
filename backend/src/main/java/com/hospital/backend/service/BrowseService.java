@@ -68,6 +68,7 @@ public class BrowseService {
         return slots.findByDoctorIdAndStatusAndDateGreaterThanEqualOrderByDateAscStartTimeAsc(
                         doctorId, Slot.Status.FREE, today)
                 .stream()
+                .filter(s -> !s.isBlocked())
                 .filter(s -> s.getDate().isAfter(today) || s.getStartTime().isAfter(now))
                 .map(s -> new SlotResult(s.getId(), s.getDate(), s.getStartTime(), s.getEndTime()))
                 .toList();

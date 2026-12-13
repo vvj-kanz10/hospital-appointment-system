@@ -14,4 +14,7 @@ public class AdminDtos {
 
     public record SlotRequest(@NotNull Long doctorId, @NotNull LocalDate date,
                               @NotNull LocalTime startTime, @NotNull LocalTime endTime) {}
+
+    public record StaffSlot(Long id, LocalTime startTime, boolean blocked, boolean past,
+                            String patient) {}
 }

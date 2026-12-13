@@ -3,6 +3,7 @@ package com.hospital.backend.config;
 import com.hospital.backend.model.*;
 import com.hospital.backend.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -14,6 +15,7 @@ import java.util.List;
 
 @Component
 @EnableScheduling
+@Order(1)
 public class DataSeeder implements CommandLineRunner {
 
     private final HospitalRepository hospitals;
@@ -118,7 +120,7 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 
-    private void addSlotsForNextWeek() {
+    public synchronized void addSlotsForNextWeek() {
         List<LocalTime> times = List.of(
                 LocalTime.of(9, 0), LocalTime.of(9, 30), LocalTime.of(10, 0),
                 LocalTime.of(10, 30), LocalTime.of(17, 0), LocalTime.of(17, 30));

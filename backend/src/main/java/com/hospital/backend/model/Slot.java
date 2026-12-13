@@ -32,6 +32,10 @@ public class Slot {
     @Column(nullable = false)
     private Status status = Status.FREE;
 
+    // Set by hospital staff: a blocked slot can't be booked
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean blocked;
+
     public Long getId() { return id; }
     public Doctor getDoctor() { return doctor; }
     public void setDoctor(Doctor doctor) { this.doctor = doctor; }
@@ -43,4 +47,6 @@ public class Slot {
     public void setEndTime(LocalTime endTime) { this.endTime = endTime; }
     public Status getStatus() { return status; }
     public void setStatus(Status status) { this.status = status; }
+    public boolean isBlocked() { return blocked; }
+    public void setBlocked(boolean blocked) { this.blocked = blocked; }
 }

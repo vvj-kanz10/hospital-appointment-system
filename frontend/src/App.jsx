@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CalendarCheck, LogOut, User } from 'lucide-react'
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import AdminPage from './pages/AdminPage'
 import AuthPage from './pages/AuthPage'
 import Home from './pages/Home'
 import HospitalPage from './pages/HospitalPage'
@@ -11,10 +12,10 @@ const pill = 'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-me
 export default function App() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user')))
 
-  const login = ({ token, name, email, role }) => {
+  const login = ({ token, name, email, role, hospitalId }) => {
     localStorage.setItem('token', token)
-    localStorage.setItem('user', JSON.stringify({ name, email, role }))
-    setUser({ name, email, role })
+    localStorage.setItem('user', JSON.stringify({ name, email, role, hospitalId }))
+    setUser({ name, email, role, hospitalId })
   }
 
   const logout = () => {
@@ -35,8 +36,8 @@ export default function App() {
             </Link>
             {user ? (
               <div className="flex flex-wrap items-center gap-2">
-                <Link to="/appointments" className={`${pill} bg-teal-600 text-white hover:bg-teal-700`}>
-                  <CalendarCheck className="size-4" /> My Appointments
+                <Link to={user.role === 'ADMIN' ? '/admin' : '/appointments'} className={`${pill} bg-teal-600 text-white hover:bg-teal-700`}>
+                  <CalendarCheck className="size-4" /> {user.role === 'ADMIN' ? 'Staff panel' : 'My Appointments'}
                 </Link>
                 <span className={`${pill} border border-slate-200 bg-slate-50 text-slate-700`}>
                   <User className="size-4" /> {user.name}
@@ -53,9 +54,10 @@ export default function App() {
 
         <main className="mx-auto w-full max-w-6xl flex-1 p-4">
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={user?.role === 'ADMIN' ? <Navigate to="/admin" replace /> : <Home />} />
             <Route path="/hospitals/:id" element={<HospitalPage user={user} />} />
             <Route path="/appointments" element={<MyAppointments user={user} />} />
+            <Route path="/admin" element={<AdminPage user={user} />} />
             <Route path="/login" element={<AuthPage key="login" mode="login" onLogin={login} />} />
             <Route path="/register" element={<AuthPage key="register" mode="register" onLogin={login} />} />
           </Routes>

@@ -24,6 +24,9 @@ public class AuthService {
 
     public AuthResponse register(RegisterRequest request) {
         String email = request.email().trim().toLowerCase();
+        if (email.endsWith(".demo")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This email domain is for hospital staff");
+        }
         if (users.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
         }
@@ -45,6 +48,7 @@ public class AuthService {
 
     private AuthResponse respond(User user) {
         return new AuthResponse(jwt.createToken(user.getEmail()), user.getName(),
-                user.getEmail(), user.getRole().name());
+                user.getEmail(), user.getRole().name(),
+                user.getHospital() == null ? null : user.getHospital().getId());
     }
 }

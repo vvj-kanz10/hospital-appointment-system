@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { HeartPulse } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 
@@ -22,7 +21,8 @@ export default function AuthPage({ mode, onLogin }) {
     try {
       const { data } = await api.post(`/auth/${mode}`, form)
       onLogin(data)
-      navigate(location.state?.from || '/', { replace: true, state: location.state?.back })
+      const to = data.role === 'ADMIN' ? '/admin' : location.state?.from || '/'
+      navigate(to, { replace: true, state: location.state?.back })
     } catch (err) {
       setError(errorMessage(err))
     } finally {

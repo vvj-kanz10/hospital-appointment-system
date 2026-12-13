@@ -97,7 +97,7 @@ export default function MyAppointments({ user }) {
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base font-semibold text-slate-900">{a.doctor}</h3>
                 <span className={`rounded-full px-2 py-px text-[11px] font-medium ${badges[tab]}`}>
-                  {tab === 'History' ? 'Past' : tab}
+                  {tab === 'History' ? 'Past' : a.cancelledByHospital ? 'Cancelled by hospital' : tab}
                 </span>
               </div>
               <p className="text-xs text-slate-500">{a.department} · {a.hospital}</p>

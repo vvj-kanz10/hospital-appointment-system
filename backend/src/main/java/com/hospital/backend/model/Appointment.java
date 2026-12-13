@@ -34,6 +34,8 @@ public class Appointment {
 
     private Integer tokenNumber;
 
+    private Boolean cancelledByHospital;
+
     protected Appointment() {}
 
     public Appointment(User user, Slot slot, String problemText, int tokenNumber) {
@@ -50,6 +52,12 @@ public class Appointment {
         this.activeSlotId = null;
     }
 
+    public void cancelByHospital() {
+        cancel();
+        this.cancelledByHospital = true;
+    }
+
+    public boolean isCancelledByHospital() { return Boolean.TRUE.equals(cancelledByHospital); }
     public Long getId() { return id; }
     public User getUser() { return user; }
     public Slot getSlot() { return slot; }

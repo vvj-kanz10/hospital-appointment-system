@@ -12,5 +12,6 @@ public class AppointmentDtos {
 
     public record AppointmentResult(Long id, String status, String doctor, String department,
                                     String hospital, LocalDate date, LocalTime startTime,
-                                    String problemText, Integer tokenNumber) {}
+                                    String problemText, Integer tokenNumber,
+                                    boolean cancelledByHospital) {}
 }

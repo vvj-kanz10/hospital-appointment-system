@@ -29,11 +29,14 @@ public class AppointmentService {
     @Transactional
     public AppointmentResult book(String email, BookRequest request) {
         User user = findUser(email);
-        Slot slot = slots.findById(request.slotId())
+        Slot slot = slots.findForUpdate(request.slotId())
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Slot not found"));
 
         if (slot.getStatus() != Slot.Status.FREE) {
             throw error(HttpStatus.CONFLICT, "Slot is already booked");
+        }
+        if (slot.isBlocked()) {
+            throw error(HttpStatus.CONFLICT, "Doctor is not available at this time");
         }
         if (LocalDateTime.of(slot.getDate(), slot.getStartTime()).isBefore(LocalDateTime.now())) {
             throw error(HttpStatus.BAD_REQUEST, "Slot time has passed");
@@ -82,7 +85,8 @@ public class AppointmentService {
         Doctor doctor = slot.getDoctor();
         return new AppointmentResult(a.getId(), a.getStatus().name(), doctor.getName(),
                 doctor.getDepartment().getName(), doctor.getHospital().getName(),
-                slot.getDate(), slot.getStartTime(), a.getProblemText(), a.getTokenNumber());
+                slot.getDate(), slot.getStartTime(), a.getProblemText(), a.getTokenNumber(),
+                a.isCancelledByHospital());
     }
 
     private ResponseStatusException error(HttpStatus status, String message) {

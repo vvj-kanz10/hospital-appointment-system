@@ -12,5 +12,6 @@ public class AuthDtos {
 
     public record LoginRequest(@NotBlank String email, @NotBlank String password) {}
 
-    public record AuthResponse(String token, String name, String email, String role) {}
+    public record AuthResponse(String token, String name, String email, String role,
+                               Long hospitalId) {}
 }
